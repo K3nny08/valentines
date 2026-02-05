@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Be My Valentine?</title>
+    <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@700&display=swap" rel="stylesheet">
+    <style>
+        :root { --pink: #fce4ec; --dark-pink: #d81b60; }
+        body { margin: 0; height: 100vh; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle, #fff9fb 0%, var(--pink) 100%); font-family: 'Quicksand', sans-serif; overflow: hidden; text-align: center; }
+        
+        .corner-toy { position: fixed; font-size: 5rem; z-index: 1; pointer-events: none; opacity: 0.8; }
+        
+        .card { 
+            background: white; 
+            padding: 40px; 
+            border-radius: 40px; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.1); 
+            border: 6px solid white; 
+            z-index: 10; 
+            width: 85%; 
+            max-width: 400px; 
+            position: relative; 
+        }
+
+        h1 { font-family: 'Dancing Script', cursive; color: var(--dark-pink); font-size: 2.5rem; margin-top: 0; }
+        
+        .btn-group { display: flex; justify-content: center; align-items: center; gap: 20px; margin-top: 20px; min-height: 80px; }
+        
+        .btn { padding: 15px 35px; font-size: 1.1rem; font-weight: bold; border: none; border-radius: 50px; cursor: pointer; font-family: 'Quicksand', sans-serif; }
+        
+        .yes-btn { background: #ff4d6d; color: white; box-shadow: 0 5px 15px rgba(255, 77, 109, 0.4); transition: transform 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+        
+        .no-btn { background: white; color: #444; border: 2px solid #ddd; z-index: 9999; position: relative; }
+
+        /* RELIABLE FIRE IMAGE BOX */
+        #fireContainer {
+            width: 100%;
+            height: 200px;
+            margin-top: 15px;
+            display: none;
+            border-radius: 20px;
+            overflow: hidden;
+            border: 4px solid #ff4500;
+            background: #222; /* Fallback color */
+        }
+
+        #fireHouse {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .hidden { display: none; }
+        
+        /* Panic Mode Effects */
+        .emergency-shake { animation: shake 0.3s infinite; background: #ff3b3b !important; }
+        @keyframes shake {
+            0% { transform: translate(1px, 1px) rotate(0deg); }
+            20% { transform: translate(-3px, 0px) rotate(-1deg); }
+            40% { transform: translate(3px, 2px) rotate(1deg); }
+            60% { transform: translate(1px, -1px) rotate(1deg); }
+            80% { transform: translate(-1px, 2px) rotate(-1deg); }
+            100% { transform: translate(1px, -2px) rotate(0deg); }
+        }
+
+        .falling { position: fixed; pointer-events: none; z-index: 100; animation: fall 4s linear forwards; }
+        @keyframes fall { 0% { transform: translateY(-10vh); } 100% { transform: translateY(110vh); } }
+    </style>
+</head>
+<body id="mainBody">
+
+    <div class="corner-toy" style="top: 5%; left: 5%;">🧸</div>
+    <div class="corner-toy" style="bottom: 5%; right: 5%;">🐰</div>
+    <div class="corner-toy" style="top: 5%; right: 5%;">🐼</div>
+
+    <audio id="music" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-love.mp3" type="audio/mpeg">
+    </audio>
+
+    <div class="card" id="cardArea">
+        <div id="step1">
+            <h1>One last thing...</h1>
+            <div style="font-size:80px; cursor:pointer; filter: drop-shadow(0 5px 10px rgba(0,0,0,0.1));" onclick="start()">🎁</div>
+            <p style="color: var(--dark-pink); margin-top: 10px;">(Tap the gift to open it)</p>
+        </div>
+
+        <div id="step2" class="hidden">
+            <h1 id="question">Will you be my Valentine?</h1>
+            
+            <div id="fireContainer">
+                <img id="fireHouse" src="https://media0.giphy.com/media/v1.Y2lkPTc5MGI3NjExNHJ4dmFidXIzbmR6Z3Z4bmV3amR4Z3Z4bmV3amR4Z3Z4bmV3amR4Z3Z4JmVwPXYxX2ludGVybmFsX2dpZl9ieV9pZCZjdD1n/Lopx9eUi34rbq/giphy.gif" alt="House on fire">
+            </div>
+
+            <div class="btn-group">
+                <button class="btn yes-btn" id="yesBtn" onclick="celebrate()">Yes!</button>
+                <button class="btn no-btn" id="noBtn" onclick="dodge()">No</button>
+            </div>
+        </div>
+
+        <div id="step3" class="hidden">
+            <h1>The house is saved! ❤️</h1>
+            <p>See you on the 14th BABY!</p>
+            <div style="font-size: 50px; margin-top: 15px;">🧸🌹🚒</div>
+        </div>
+    </div>
+
+    <script>
+        let noClicks = 0;
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const mainBody = document.getElementById('mainBody');
+
+        function start() {
+            document.getElementById('music').play().catch(() => {});
+            document.getElementById('step1').classList.add('hidden');
+            document.getElementById('step2').classList.remove('hidden');
+        }
+
+        function dodge() {
+            noClicks++;
+
+            if (noClicks >= 5) {
+                // Trigger Crisis
+                document.getElementById('question').innerText = "OH NO! THE HOUSE IS BURNING! SAY YES!! 😱";
+                document.getElementById('question').style.color = "white";
+                document.getElementById('fireContainer').style.display = "block";
+                mainBody.classList.add('emergency-shake');
+                
+                noBtn.remove(); // Delete No button
+                
+                // Scale up the Yes button
+                yesBtn.style.transform = "scale(1.8)";
+                yesBtn.innerText = "YES OR SUNOG BAHAY NIYOOOOOOO!";
+                return;
+            }
+
+            // Normal dodging
+            noBtn.style.position = 'fixed';
+            const padding = 80;
+            const x = Math.random() * (window.innerWidth - noBtn.offsetWidth - (padding * 2)) + padding;
+            const y = Math.random() * (window.innerHeight - noBtn.offsetHeight - (padding * 2)) + padding;
+            
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+        }
+
+        function celebrate() {
+            mainBody.classList.remove('emergency-shake');
+            document.getElementById('step2').classList.add('hidden');
+            document.getElementById('step3').classList.remove('hidden');
+            
+            // Celebration rain
+            setInterval(() => {
+                const item = document.createElement('div');
+                item.className = 'falling';
+                item.innerText = ['🧸','💖','🌹','🚒','🍫'][Math.floor(Math.random()*5)];
+                item.style.left = Math.random() * 100 + 'vw';
+                item.style.fontSize = '30px';
+                document.body.appendChild(item);
+                setTimeout(() => item.remove(), 4000);
+            }, 300);
+        }
+    </script>
+</body>
+</html>
